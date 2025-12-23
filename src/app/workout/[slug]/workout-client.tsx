@@ -27,6 +27,7 @@ export default function WorkoutClient({ exercise }: { exercise: Exercise }) {
   const lastVideoTimeRef = useRef(-1);
   const animationFrameId = useRef<number>();
   const poseLandmarkerRef = useRef<PoseLandmarker | null>(null);
+  const recordedLandmarksRef = useRef<Landmark[][]>([]);
 
   const [status, setStatus] = useState<WorkoutStatus>('starting');
   const [repCount, setRepCount] = useState(0);
@@ -85,7 +86,12 @@ export default function WorkoutClient({ exercise }: { exercise: Exercise }) {
   }, [toast]);
 
   const predictWebcam = () => {
-    if (!videoRef.current || !poseLandmarkerRef.current || !canvasRef.current) return;
+    if (!videoRef.current || !poseLandmarkerRef.current || !canvasRef.current || status !== 'running') {
+      if (status !== 'finished') {
+        animationFrameId.current = requestAnimationFrame(predictWebcam);
+      }
+      return;
+    };
 
     const video = videoRef.current;
     if (video.currentTime !== lastVideoTimeRef.current) {
@@ -101,10 +107,11 @@ export default function WorkoutClient({ exercise }: { exercise: Exercise }) {
 
         if (result.landmarks && result.landmarks.length > 0) {
           const landmarks = result.landmarks[0];
+          recordedLandmarksRef.current.push(landmarks);
           
           // Call dummy analysis function
           const analysis = analyzePose(exercise.slug, landmarks);
-          setRepCount(current => analysis.newRepCount > current ? analysis.newRepCount : current);
+          setRepCount(analysis.newRepCount);
           setFormStatus(analysis.formStatus);
           setFeedback(analysis.feedback);
           if (analysis.speak) {
@@ -134,6 +141,10 @@ export default function WorkoutClient({ exercise }: { exercise: Exercise }) {
   const finishWorkout = () => {
     setStatus('finished');
     if (animationFrameId.current) cancelAnimationFrame(animationFrameId.current);
+    
+    const landmarkData = JSON.stringify(recordedLandmarksRef.current);
+    sessionStorage.setItem('workoutLandmarks', landmarkData);
+
     router.push(`/summary/${exercise.slug}?reps=${repCount}`);
   };
 

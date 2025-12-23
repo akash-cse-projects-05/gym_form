@@ -8,14 +8,15 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Bot, Share2, Home } from 'lucide-react';
 import {
   providePersonalizedWorkoutFeedback,
-  type ProvidePersonalizedWorkoutFeedbackInput,
 } from '@/ai/flows/provide-personalized-workout-feedback';
+import type { Landmark } from '@mediapipe/tasks-vision';
 
 type SummaryClientProps = {
-  workoutData: ProvidePersonalizedWorkoutFeedbackInput;
+  exerciseName: string;
+  repCount: number;
 };
 
-export default function SummaryClient({ workoutData }: SummaryClientProps) {
+export default function SummaryClient({ exerciseName, repCount }: SummaryClientProps) {
   const [feedback, setFeedback] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -24,18 +25,42 @@ export default function SummaryClient({ workoutData }: SummaryClientProps) {
     async function getFeedback() {
       try {
         setLoading(true);
+
+        const landmarkDataString = sessionStorage.getItem('workoutLandmarks');
+        const landmarks: Landmark[][] = landmarkDataString ? JSON.parse(landmarkDataString) : [];
+
+        // For now, we'll just use a simple form status.
+        // A real implementation could analyze the landmarks to generate this.
+        const formStatus = "GOOD"; 
+        
+        // Similarly, generate some specific feedback based on landmarks if needed.
+        // This is a simplified example.
+        const specificFeedback = landmarks.length > 0 
+          ? ["Great pace!", "Slight wobble on the last few reps." ] 
+          : ["No specific form data captured."];
+
+        const workoutData = {
+          exerciseName,
+          repCount,
+          formStatus,
+          specificFeedback
+        };
+        
         const result = await providePersonalizedWorkoutFeedback(workoutData);
         setFeedback(result.feedback);
+
       } catch (err) {
         console.error(err);
         setError('Could not generate AI feedback. Please try again later.');
       } finally {
         setLoading(false);
+        // Clean up session storage
+        sessionStorage.removeItem('workoutLandmarks');
       }
     }
 
     getFeedback();
-  }, [workoutData]);
+  }, [exerciseName, repCount]);
 
   return (
     <>

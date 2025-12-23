@@ -15,12 +15,9 @@ export default function SummaryPage({ params, searchParams }: SummaryPageProps) 
     notFound();
   }
 
-  const workoutData = {
-    exerciseName: exercise.name,
-    repCount: repCount,
-    formStatus: "GOOD", // This would be an aggregation of form data
-    specificFeedback: ["Great pace!", "Slight wobble on the last few reps."], // Also aggregated
-  };
+  // The workoutData is now primarily constructed on the client-side
+  // to include the landmark data from sessionStorage.
+  // We still pass server-known data as props.
 
   return (
     <div className="container py-10">
@@ -41,7 +38,7 @@ export default function SummaryPage({ params, searchParams }: SummaryPageProps) 
             </div>
         </div>
 
-        <SummaryClient workoutData={workoutData} />
+        <SummaryClient exerciseName={exercise.name} repCount={repCount} />
       </div>
     </div>
   );
