@@ -58,7 +58,6 @@ export default function WorkoutClient({ exercise }: { exercise: Exercise }) {
             videoRef.current.addEventListener('loadeddata', () => {
               setCameraReady(true);
               setStatus('running');
-              predictWebcam();
             });
           }
         } else {
@@ -84,11 +83,21 @@ export default function WorkoutClient({ exercise }: { exercise: Exercise }) {
     };
   }, [toast]);
 
-  const predictWebcam = () => {
-    if (!videoRef.current || !poseLandmarkerRef.current || !canvasRef.current || status !== 'running') {
-      if (status !== 'finished') {
-        animationFrameId.current = requestAnimationFrame(predictWebcam);
+  useEffect(() => {
+    if (status === 'running' && cameraReady) {
+      animationFrameId.current = requestAnimationFrame(predictWebcam);
+    } else {
+      if (animationFrameId.current) {
+        cancelAnimationFrame(animationFrameId.current);
       }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status, cameraReady]);
+
+
+  const predictWebcam = () => {
+    if (!videoRef.current || !poseLandmarkerRef.current || !canvasRef.current || videoRef.current.readyState < 2) {
+      animationFrameId.current = requestAnimationFrame(predictWebcam);
       return;
     };
 
