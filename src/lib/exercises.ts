@@ -1,3 +1,4 @@
+
 export type Exercise = {
   id: string;
   name: string;
@@ -18,7 +19,7 @@ export const exercises: Exercise[] = [
   { id: '10', name: 'Tricep Dips', slug: 'tricep-dips', imageId: 'tricep-dips' },
   { id: '11', name: 'Push-up', slug: 'push-up', imageId: 'push-up' },
   { id: '12', name: 'Pull-up', slug: 'pull-up', imageId: 'pull-up' },
-  { id: '13', name: 'Lat Pulldown', slug: 'lat-pulldown', imageId: 'lat-pulldown' },
+  { id창: '13', name: 'Lat Pulldown', slug: 'lat-pulldown', imageId: 'lat-pulldown' },
   { id: '14', name: 'T-Bar Row', slug: 't-bar-row', imageId: 't-bar-row' },
   { id: '15', name: 'Squat', slug: 'squat', imageId: 'squat' },
   { id: '16', name: 'Deadlift', slug: 'deadlift', imageId: 'deadlift' },
@@ -27,6 +28,7 @@ export const exercises: Exercise[] = [
   { id: '19', name: 'Leg Extension', slug: 'leg-extension', imageId: 'leg-extension' },
   { id: '20', name: 'Leg Raises', slug: 'leg-raises', imageId: 'leg-raises' },
   { id: '21', name: 'Plank', slug: 'plank', imageId: 'plank' },
+  { id: '22', name: 'Russian Twist', slug: 'russian-twist', imageId: 'russian-twist' }
 ];
 
 export function getExerciseBySlug(slug: string): Exercise | undefined {

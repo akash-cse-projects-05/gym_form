@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
@@ -17,6 +18,17 @@ import { analyzePose } from '@/lib/cv/pose-analyzer';
 
 type WorkoutStatus = 'starting' | 'running' | 'paused' | 'finished';
 
+type Angles = {
+    leftElbow: number;
+    rightElbow: number;
+    leftKnee: number;
+    rightKnee: number;
+    leftHip: number;
+    rightHip: number;
+    leftShoulder: number;
+    rightShoulder: number;
+}
+
 export default function WorkoutClient({ exercise }: { exercise: Exercise }) {
   const router = useRouter();
   const { toast } = useToast();
@@ -32,7 +44,7 @@ export default function WorkoutClient({ exercise }: { exercise: Exercise }) {
   const [formStatus, setFormStatus] = useState<'GOOD' | 'WRONG'>('GOOD');
   const [feedback, setFeedback] = useState('Start when you are ready.');
   const [cameraReady, setCameraReady] = useState(false);
-  const [angles, setAngles] = useState<{ leftElbow: number, rightElbow: number, leftKnee: number, rightKnee: number } | null>(null);
+  const [angles, setAngles] = useState<Angles | null>(null);
 
   useEffect(() => {
     async function initialize() {
@@ -84,12 +96,18 @@ export default function WorkoutClient({ exercise }: { exercise: Exercise }) {
   }, [toast]);
 
   useEffect(() => {
+    let animFrameId: number;
+    function gameLoop() {
+        predictWebcam();
+        animFrameId = requestAnimationFrame(gameLoop);
+    }
     if (status === 'running' && cameraReady) {
-      animationFrameId.current = requestAnimationFrame(predictWebcam);
-    } else {
-      if (animationFrameId.current) {
-        cancelAnimationFrame(animationFrameId.current);
-      }
+        animFrameId = requestAnimationFrame(gameLoop);
+    }
+    return () => {
+        if(animFrameId) {
+            cancelAnimationFrame(animFrameId);
+        }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, cameraReady]);
@@ -97,7 +115,6 @@ export default function WorkoutClient({ exercise }: { exercise: Exercise }) {
 
   const predictWebcam = () => {
     if (!videoRef.current || !poseLandmarkerRef.current || !canvasRef.current || videoRef.current.readyState < 2) {
-      animationFrameId.current = requestAnimationFrame(predictWebcam);
       return;
     };
 
@@ -141,10 +158,6 @@ export default function WorkoutClient({ exercise }: { exercise: Exercise }) {
         }
       });
     }
-
-    if (status === 'running') {
-      animationFrameId.current = requestAnimationFrame(predictWebcam);
-    }
   };
 
   const finishWorkout = () => {
@@ -182,11 +195,15 @@ export default function WorkoutClient({ exercise }: { exercise: Exercise }) {
       </div>
 
       {angles && (
-        <div className="absolute top-20 left-6 z-20 text-white flex flex-col gap-2">
+        <div className="absolute top-20 left-6 z-20 text-white grid grid-cols-2 gap-2">
             <AngleDisplay label="L Elbow" value={angles.leftElbow} />
             <AngleDisplay label="R Elbow" value={angles.rightElbow} />
             <AngleDisplay label="L Knee" value={angles.leftKnee} />
             <AngleDisplay label="R Knee" value={angles.rightKnee} />
+            <AngleDisplay label="L Hip" value={angles.leftHip} />
+            <AngleDisplay label="R Hip" value={angles.rightHip} />
+            <AngleDisplay label="L Shoulder" value={angles.leftShoulder} />
+            <AngleDisplay label="R Shoulder" value={angles.rightShoulder} />
         </div>
       )}
       

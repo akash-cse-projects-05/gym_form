@@ -1,8 +1,9 @@
+
 import type { Landmark } from '@mediapipe/tasks-vision';
 import { calculateAngle } from './utils';
 
 type FormStatus = 'GOOD' | 'WRONG';
-type RepState = 'START' | 'DOWN' | 'UP' | 'MIDDLE';
+type RepState = 'START' | 'DOWN' | 'UP' | 'MIDDLE' | 'LEFT' | 'RIGHT';
 
 type PoseAnalysis = {
   formStatus: FormStatus;
@@ -14,6 +15,10 @@ type PoseAnalysis = {
     rightElbow: number;
     leftKnee: number;
     rightKnee: number;
+    leftHip: number;
+    rightHip: number;
+    leftShoulder: number;
+    rightShoulder: number;
   };
 };
 
@@ -68,22 +73,38 @@ export function analyzePose(exerciseSlug: string, landmarks: Landmark[]): PoseAn
     rightElbow: calculateAngle(rightShoulder, rightElbow, rightWrist),
     leftKnee: calculateAngle(leftHip, leftKnee, leftAnkle),
     rightKnee: calculateAngle(rightHip, rightKnee, rightAnkle),
+    leftHip: calculateAngle(leftShoulder, leftHip, leftKnee),
+    rightHip: calculateAngle(rightShoulder, rightHip, rightKnee),
+    leftShoulder: calculateAngle(leftElbow, leftShoulder, leftHip),
+    rightShoulder: calculateAngle(rightElbow, rightShoulder, rightHip),
   };
 
-  const defaultResult = { formStatus: 'WRONG' as FormStatus, feedback: 'Body not fully visible.', newRepCount: getExerciseState(exerciseSlug).repCount, speak: false, angles };
+  const defaultResult: PoseAnalysis = { 
+      formStatus: 'WRONG', 
+      feedback: 'Body not fully visible.', 
+      newRepCount: getExerciseState(exerciseSlug).repCount, 
+      speak: false, 
+      angles 
+  };
   
   if (!landmarks || landmarks.length === 0) {
       return defaultResult;
   }
 
-  // A simple dispatcher to use different logic based on exercise name
   if (exerciseSlug.includes('curl')) {
     return analyzeBicepCurl(exerciseSlug, landmarks, angles);
   } else if (exerciseSlug.includes('press')) {
     return analyzePress(exerciseSlug, landmarks, angles);
   } else if (exerciseSlug.includes('squat')) {
     return analyzeSquat(exerciseSlug, landmarks, angles);
+  } else if (exerciseSlug.includes('russian-twist')) {
+    return analyzeRussianTwist(exerciseSlug, landmarks, angles);
+  } else if (exerciseSlug.includes('chest-fly')) {
+    return analyzeChestFly(exerciseSlug, landmarks, angles);
+  } else if (exerciseSlug.includes('deadlift')) {
+      return analyzeDeadlift(exerciseSlug, landmarks, angles);
   }
+
 
   // Fallback to generic rep counting if no specific analysis is available
   return analyzeGenericRep(exerciseSlug, landmarks, angles);
@@ -187,6 +208,109 @@ function analyzeSquat(exerciseSlug: string, landmarks: Landmark[], angles: PoseA
             break;
         case 'DOWN':
             if (kneeAngle > 160) {
+                state.repState = 'UP';
+                state.repCount++;
+                feedback = `Rep ${state.repCount}!`;
+                if (shouldGiveFeedback(exerciseSlug)) speak = true;
+            }
+            break;
+    }
+
+    return { formStatus, feedback, newRepCount: state.repCount, speak, angles };
+}
+
+function analyzeRussianTwist(exerciseSlug: string, landmarks: Landmark[], angles: PoseAnalysis['angles']): PoseAnalysis {
+  const state = getExerciseState(exerciseSlug);
+  const leftWrist = landmarks[15];
+  const rightWrist = landmarks[16];
+  const nose = landmarks[0];
+
+  let formStatus: FormStatus = 'GOOD';
+  let feedback = 'Twist your core!';
+  let speak = false;
+  
+  const twistThreshold = 0.2;
+
+  switch (state.repState) {
+    case 'START':
+    case 'LEFT':
+      if (rightWrist.x > nose.x + twistThreshold) {
+        state.repState = 'RIGHT';
+      }
+      break;
+    case 'RIGHT':
+      if (leftWrist.x < nose.x - twistThreshold) {
+        state.repState = 'LEFT';
+        state.repCount++;
+        feedback = `Rep ${state.repCount}!`;
+        if (shouldGiveFeedback(exerciseSlug)) speak = true;
+      }
+      break;
+  }
+  return { formStatus, feedback, newRepCount: state.repCount, speak, angles };
+}
+
+function analyzeChestFly(exerciseSlug: string, landmarks: Landmark[], angles: PoseAnalysis['angles']): PoseAnalysis {
+    const state = getExerciseState(exerciseSlug);
+    const shoulderAngle = (angles.leftShoulder + angles.rightShoulder) / 2;
+
+    let formStatus: FormStatus = 'GOOD';
+    let feedback = 'Squeeze your chest!';
+    let speak = false;
+
+    // Form check: Keep a slight bend in the elbows
+    if (angles.leftElbow < 140 || angles.rightElbow < 140) {
+        formStatus = 'WRONG';
+        feedback = 'Keep your arms straighter.';
+        if (shouldGiveFeedback(exerciseSlug)) speak = true;
+    }
+
+    switch (state.repState) {
+        case 'START': // Arms open
+        case 'UP':
+            if (shoulderAngle < 30) { 
+                state.repState = 'DOWN'; // Arms closed
+            }
+            break;
+        case 'DOWN':
+            if (shoulderAngle > 70) {
+                state.repState = 'UP';
+                state.repCount++;
+                feedback = `Rep ${state.repCount}!`;
+                if (shouldGiveFeedback(exerciseSlug)) speak = true;
+            }
+            break;
+    }
+
+    return { formStatus, feedback, newRepCount: state.repCount, speak, angles };
+}
+
+function analyzeDeadlift(exerciseSlug: string, landmarks: Landmark[], angles: PoseAnalysis['angles']): PoseAnalysis {
+    const state = getExerciseState(exerciseSlug);
+    const hipAngle = (angles.leftHip + angles.rightHip) / 2;
+    const kneeAngle = (angles.leftKnee + angles.rightKnee) / 2;
+
+    let formStatus: FormStatus = 'GOOD';
+    let feedback = 'Keep your back straight!';
+    let speak = false;
+
+    // Basic form check: Ensure back is relatively straight (hip angle is primary mover)
+    // This is a simplified check. A proper one would involve checking spine landmarks.
+    if (kneeAngle < 150 && hipAngle > 140) {
+        formStatus = 'WRONG';
+        feedback = 'Hinge at your hips more.';
+        if (shouldGiveFeedback(exerciseSlug)) speak = true;
+    }
+
+    switch (state.repState) {
+        case 'START': // Standing up
+        case 'UP':
+            if (hipAngle < 100 && kneeAngle < 150) { 
+                state.repState = 'DOWN'; // Reached bottom
+            }
+            break;
+        case 'DOWN':
+            if (hipAngle > 160 && kneeAngle > 160) {
                 state.repState = 'UP';
                 state.repCount++;
                 feedback = `Rep ${state.repCount}!`;
