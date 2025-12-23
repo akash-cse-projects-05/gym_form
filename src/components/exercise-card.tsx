@@ -10,7 +10,7 @@ type ExerciseCardProps = {
 };
 
 export default function ExerciseCard({ exercise }: ExerciseCardProps) {
-  const placeholder = PlaceHolderImages.find(p => p.id === exercise.imageId);
+  const placeholder = PlaceHolderImages.find(p => p.id === exercise.slug);
   const imageUrl = placeholder?.imageUrl ?? 'https://placehold.co/600x400';
   const imageHint = placeholder?.imageHint ?? 'exercise';
 
