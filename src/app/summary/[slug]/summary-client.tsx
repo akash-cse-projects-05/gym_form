@@ -32,7 +32,10 @@ export default function SummaryClient({ workoutData }: SummaryClientProps) {
       } finally {
         setLoading(false);
       }
-    }, [workoutData]);
+    }
+
+    getFeedback();
+  }, [workoutData]);
 
   return (
     <>
