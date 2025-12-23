@@ -1,3 +1,142 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-1",
+      "description": "Person working out in a modern gym",
+      "imageUrl": "https://images.unsplash.com/photo-1604480133080-602261a680df?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxneW0lMjB3b3Jrb3V0fGVufDB8fHx8MTc2NjQ2MDA5N3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "gym workout"
+    },
+    {
+      "id": "barbell-biceps-curl",
+      "description": "Person doing barbell biceps curl",
+      "imageUrl": "https://images.unsplash.com/photo-1704223523183-cc0ef35cb671?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxiaWNlcCUyMGN1cmx8ZW58MHx8fHwxNzY2NDMzMDI3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "bicep curl"
+    },
+    {
+      "id": "hammer-curl",
+      "description": "Person doing hammer curl",
+      "imageUrl": "https://images.unsplash.com/photo-1679140603666-d21fc8d9f18d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxoYW1tZXIlMjBjdXJsfGVufDB8fHx8MTc2NjQ3MDI0NXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "hammer curl"
+    },
+    {
+      "id": "bench-press",
+      "description": "Person doing bench press",
+      "imageUrl": "https://images.unsplash.com/photo-1652363722833-509b3aac287b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxiZW5jaCUyMHByZXNzfGVufDB8fHx8MTc2NjM3NzMxOHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "bench press"
+    },
+    {
+      "id": "incline-bench-press",
+      "description": "Person doing incline bench press",
+      "imageUrl": "https://images.unsplash.com/photo-1680367427301-9b91a837f12c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxpbmNsaW5lJTIwYmVuY2h8ZW58MHx8fHwxNzY2NDcwMjQ1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "incline bench"
+    },
+    {
+      "id": "decline-bench-press",
+      "description": "Person doing decline bench press",
+      "imageUrl": "https://images.unsplash.com/photo-1764746631023-dcdd763d3d83?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxkZWNsaW5lJTIwYmVuY2h8ZW58MHx8fHwxNzY2NDcwMjQ1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "decline bench"
+    },
+    {
+      "id": "chest-fly-machine",
+      "description": "Person using chest fly machine",
+      "imageUrl": "https://images.unsplash.com/photo-1527784637213-21b0e01a15e3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxjaGVzdCUyMGZseXxlbnwwfHx8fDE3NjY0NzAyNDV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "chest fly"
+    },
+    {
+      "id": "shoulder-press",
+      "description": "Person doing shoulder press",
+      "imageUrl": "https://images.unsplash.com/photo-1729944950511-e9c71556cfd4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzaG91bGRlciUyMHByZXNzfGVufDB8fHx8MTc2NjM5NjY1M3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "shoulder press"
+    },
+    {
+      "id": "lateral-raise",
+      "description": "Person doing lateral raise",
+      "imageUrl": "https://images.unsplash.com/photo-1715526411331-4947f75eb25f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxsYXRlcmFsJTIwcmFpc2V8ZW58MHx8fHwxNzY2NDMzMzE2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "lateral raise"
+    },
+    {
+      "id": "tricep-pushdown",
+      "description": "Person doing tricep pushdown",
+      "imageUrl": "https://picsum.photos/seed/ex9/600/400",
+      "imageHint": "tricep pushdown"
+    },
+    {
+      "id": "tricep-dips",
+      "description": "Person doing tricep dips",
+      "imageUrl": "https://images.unsplash.com/photo-1708482333384-1423b44659d2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx0cmljZXAlMjBkaXBzfGVufDB8fHx8MTc2NjQ3MDI0NXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "tricep dips"
+    },
+    {
+      "id": "push-up",
+      "description": "Person doing push-up",
+      "imageUrl": "https://images.unsplash.com/photo-1514512364185-4c2b0985be01?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8cHVzaCUyMHVwfGVufDB8fHx8MTc2NjQ0MDI2M3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "push up"
+    },
+    {
+      "id": "pull-up",
+      "description": "Person doing pull-up",
+      "imageUrl": "https://images.unsplash.com/photo-1597452485670-5f32106899c3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxwdWxsJTIwdXB8ZW58MHx8fHwxNzY2NDMzMDI3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "pull up"
+    },
+    {
+      "id": "lat-pulldown",
+      "description": "Person doing lat pulldown",
+      "imageUrl": "https://images.unsplash.com/photo-1534872850130-5355701fcc89?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxsYXQlMjBwdWxsZG93bnxlbnwwfHx8fDE3NjY0MzMwMjd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "lat pulldown"
+    },
+    {
+      "id": "t-bar-row",
+      "description": "Person doing T-bar row",
+      "imageUrl": "https://images.unsplash.com/photo-1735048033337-7356500ac282?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx0LWJhciUyMHJvd3xlbnwwfHx8fDE3NjY0NzAyNDV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "t-bar row"
+    },
+    {
+      "id": "squat",
+      "description": "Person doing squat",
+      "imageUrl": "https://images.unsplash.com/photo-1758875568722-72961c05d5dd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxiYXJiZWxsJTIwc3F1YXR8ZW58MHx8fHwxNzY2NDMzMDI3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "barbell squat"
+    },
+    {
+      "id": "deadlift",
+      "description": "Person doing deadlift",
+      "imageUrl": "https://images.unsplash.com/photo-1686247166526-f785a343ef23?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxkZWFkbGlmdHxlbnwwfHx8fDE3NjYzOTY2NTN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "deadlift"
+    },
+    {
+      "id": "romanian-deadlift",
+      "description": "Person doing Romanian deadlift",
+      "imageUrl": "https://images.unsplash.com/photo-1586775836643-3af84196f7bc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxyb21hbmlhbiUyMGRlYWRsaWZ0fGVufDB8fHx8MTc2NjQzMzMxN3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "romanian deadlift"
+    },
+    {
+      "id": "hip-thrust",
+      "description": "Person doing hip thrust",
+      "imageUrl": "https://picsum.photos/seed/ex18/600/400",
+      "imageHint": "hip thrust"
+    },
+    {
+      "id": "leg-extension",
+      "description": "Person doing leg extension",
+      "imageUrl": "https://images.unsplash.com/photo-1758712508613-b001e08b1af8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8bGVnJTIwZXh0ZW5zaW9ufGVufDB8fHx8MTc2NjQ3MDI0NXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "leg extension"
+    },
+    {
+      "id": "leg-raises",
+      "description": "Person doing leg raises",
+      "imageUrl": "https://images.unsplash.com/photo-1758712508613-b001e08b1af8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxsZWclMjByYWlzZXN8ZW58MHx8fHwxNzY2NDcwMjQ1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "leg raises"
+    },
+    {
+      "id": "plank",
+      "description": "Person doing plank",
+      "imageUrl": "https://images.unsplash.com/photo-1758599878868-52cced2f8154?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxwbGFuayUyMGV4ZXJjaXNlfGVufDB8fHx8MTc2NjQzOTEzN3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "plank exercise"
+    },
+    {
+      "id": "workout-background",
+      "description": "Blurred gym background for workout screen",
+      "imageUrl": "https://images.unsplash.com/photo-1542684377-0b875fde9563?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxneW0lMjBiYWNrZ3JvdW5kfGVufDB8fHx8MTc2NjQ3MDI0NXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "gym background"
+    }
+  ]
 }
