@@ -16,6 +16,8 @@ export type AngleDefinition = {
   extend?: [number, number];
   bend?: [number, number];
   rotate?: [number, number];
+  hang?: [number, number];
+  push?: [number, number];
 };
 
 export type ExerciseDefinition = {
@@ -27,79 +29,72 @@ export const exerciseDefinitions: { [key: string]: ExerciseDefinition } = {
     "angles": [
       {
         "name": "elbow_angle",
-        "points": [11, 13, 15],
-        "up": [30, 50],
+        "points": [11, 13, 15], // Using right arm for definition
+        "up": [0, 45],
         "down": [150, 180]
       }
     ]
   },
-
   "hammer-curl": {
     "angles": [
       {
         "name": "elbow_angle",
         "points": [11, 13, 15],
-        "up": [30, 50],
+        "up": [0, 45],
         "down": [150, 180]
       }
     ]
   },
-
   "bench-press": {
     "angles": [
       {
         "name": "elbow_angle",
         "points": [12, 14, 16],
         "up": [160, 180],
-        "down": [70, 100]
+        "down": [0, 90]
       }
     ]
   },
-
   "incline-bench-press": {
     "angles": [
       {
         "name": "elbow_angle",
         "points": [12, 14, 16],
         "up": [160, 180],
-        "down": [70, 100]
+        "down": [0, 90]
       }
     ]
   },
-
   "decline-bench-press": {
     "angles": [
       {
         "name": "elbow_angle",
         "points": [12, 14, 16],
         "up": [160, 180],
-        "down": [70, 100]
+        "down": [0, 90]
       }
     ]
   },
-
   "chest-fly-machine": {
     "angles": [
       {
         "name": "shoulder_angle",
-        "points": [13, 11, 23],
+        "points": [13, 11, 23], // Right shoulder abduction
         "up": [70, 90], // Arms Open
         "down": [10, 30]  // Arms Closed
       }
     ]
   },
-
   "lat-pulldown": {
     "angles": [
       {
         "name": "elbow_angle",
         "points": [12, 14, 16],
-        "down": [30, 70],
-        "up": [140, 180]
+        "pull": [0, 60],
+        "release": [140, 180]
       }
     ]
   },
-
   "t-bar-row": {
     "angles": [
       {
@@ -110,40 +105,36 @@ export const exerciseDefinitions: { [key: string]: ExerciseDefinition } = {
       }
     ]
   },
-
   "shoulder-press": {
     "angles": [
       {
         "name": "elbow_angle",
         "points": [12, 14, 16],
         "up": [160, 180],
-        "down": [80, 110]
+        "down": [0, 90]
       }
     ]
   },
-
   "lateral-raise": {
     "angles": [
       {
         "name": "shoulder_abduction",
-        "points": [13, 11, 23],
+        "points": [13, 11, 23], // Right shoulder abduction
         "raise": [70, 100],
-        "lower": [10, 30]
+        "lower": [0, 30]
       }
     ]
   },
-
   "deadlift": {
     "angles": [
       {
         "name": "hip_angle",
         "points": [12, 24, 26],
-        "down": [70, 110],
-        "up": [160, 180]
+        "hinge": [100, 160], // User rule
+        "stand": [160, 180] // Assuming stand is upright
       }
     ]
   },
-
   "romanian-deadlift": {
     "angles": [
       {
@@ -154,7 +145,6 @@ export const exerciseDefinitions: { [key: string]: ExerciseDefinition } = {
       }
     ]
   },
-
   "hip-thrust": {
     "angles": [
       {
@@ -165,18 +155,16 @@ export const exerciseDefinitions: { [key: string]: ExerciseDefinition } = {
       }
     ]
   },
-
   "squat": {
     "angles": [
       {
         "name": "knee_angle",
         "points": [24, 26, 28],
-        "down": [60, 100],
+        "down": [70, 110],
         "up": [160, 180]
       }
     ]
   },
-
   "leg-extension": {
     "angles": [
       {
@@ -187,18 +175,16 @@ export const exerciseDefinitions: { [key: string]: ExerciseDefinition } = {
       }
     ]
   },
-
   "leg-raises": {
     "angles": [
       {
         "name": "hip_flexion",
         "points": [12, 24, 26],
-        "raise": [30, 60],
+        "raise": [0, 60],
         "lower": [90, 120]
       }
     ]
   },
-
   "plank": {
     "angles": [
       {
@@ -208,7 +194,6 @@ export const exerciseDefinitions: { [key: string]: ExerciseDefinition } = {
       }
     ]
   },
-
   "pull-up": {
     "angles": [
       {
@@ -219,13 +204,12 @@ export const exerciseDefinitions: { [key: string]: ExerciseDefinition } = {
       }
     ]
   },
-
   "push-up": {
     "angles": [
       {
         "name": "elbow_angle",
         "points": [12, 14, 16],
-        "down": [70, 100],
+        "down": [0, 95],
         "up": [160, 180]
       },
       {
@@ -235,29 +219,26 @@ export const exerciseDefinitions: { [key: string]: ExerciseDefinition } = {
       }
     ]
   },
-
   "tricep-dips": {
     "angles": [
       {
         "name": "elbow_angle",
         "points": [12, 14, 16],
-        "down": [60, 90],
+        "down": [0, 90],
         "up": [150, 180]
       }
     ]
   },
-
   "tricep-pushdown": {
     "angles": [
       {
         "name": "elbow_extension",
         "points": [12, 14, 16],
         "push": [150, 180],
-        "release": [60, 100]
+        "release": [0, 90]
       }
     ]
   },
-
   "russian-twist": {
     "angles": [
       {
