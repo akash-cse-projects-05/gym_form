@@ -1,10 +1,11 @@
+'use client';
 
 import type { Landmark } from '@mediapipe/tasks-vision';
 import { calculateAngle } from './utils';
 import { exerciseDefinitions, type ExerciseDefinition, type AngleDefinition } from './exercise-definitions';
 
 type FormStatus = 'GOOD' | 'WRONG';
-type RepState = 'START' | 'DOWN' | 'UP' | 'LEFT' | 'RIGHT';
+type RepState = 'START' | 'DOWN' | 'UP' | 'LEFT' | 'RIGHT' | 'PULL' | 'RELEASE' | 'HINGE' | 'STAND' | 'TOP' | 'BOTTOM' | 'EXTEND' | 'BEND' | 'RAISE' | 'LOWER' | 'PUSH';
 
 type PoseAnalysis = {
   formStatus: FormStatus;
@@ -29,6 +30,7 @@ type ExerciseState = {
     lastFeedbackTime: number;
 }
 
+// In-memory state for each exercise. This will reset on page refresh.
 const exerciseStates: { [key: string]: ExerciseState } = {};
 
 const FEEDBACK_COOLDOWN = 3000; // 3 seconds
@@ -58,75 +60,86 @@ function isBetween(value: number, range: [number, number]): boolean {
   return value >= range[0] && value <= range[1];
 }
 
-function getRepRanges(angleDef: AngleDefinition): { highRange: [number, number], lowRange: [number, number] } | null {
-    if (angleDef.up && angleDef.down) return { highRange: angleDef.down, lowRange: angleDef.up };
-    if (angleDef.raise && angleDef.lower) return { highRange: angleDef.raise, lowRange: angleDef.lower };
-    if (angleDef.stand && angleDef.hinge) return { highRange: angleDef.stand, lowRange: angleDef.hinge };
-    if (angleDef.top && angleDef.bottom) return { highRange: angleDef.top, lowRange: angleDef.bottom };
-    if (angleDef.extend && angleDef.bend) return { highRange: angleDef.extend, lowRange: angleDef.bend };
-    if (angleDef.hang && angleDef.pull) return { highRange: angleDef.hang, lowRange: angleDef.pull };
-    if (angleDef.release && angleDef.pull) return { highRange: angleDef.release, lowRange: angleDef.pull };
-    if (angleDef.push && angleDef.release) return { highRange: angleDef.push, lowRange: angleDef.release };
+function getAngle(landmarks: Landmark[], angleDef: AngleDefinition): number {
+    const [p1, p2, p3] = angleDef.points;
+    if (landmarks.length > Math.max(p1,p2,p3)) {
+         return calculateAngle(landmarks[p1], landmarks[p2], landmarks[p3]);
+    }
+    return 0;
+}
+
+function getMovementRanges(angleDef: AngleDefinition): { highRange: [number, number], lowRange: [number, number], highState: RepState, lowState: RepState } | null {
+    if (angleDef.up && angleDef.down) return { highRange: angleDef.down, lowRange: angleDef.up, highState: 'DOWN', lowState: 'UP' };
+    if (angleDef.raise && angleDef.lower) return { highRange: angleDef.raise, lowRange: angleDef.lower, highState: 'RAISE', lowState: 'LOWER' };
+    if (angleDef.stand && angleDef.hinge) return { highRange: angleDef.stand, lowRange: angleDef.hinge, highState: 'STAND', lowState: 'HINGE' };
+    if (angleDef.top && angleDef.bottom) return { highRange: angleDef.top, lowRange: angleDef.bottom, highState: 'TOP', lowState: 'BOTTOM' };
+    if (angleDef.extend && angleDef.bend) return { highRange: angleDef.extend, lowRange: angleDef.bend, highState: 'EXTEND', lowState: 'BEND' };
+    if (angleDef.hang && angleDef.pull) return { highRange: angleDef.hang, lowRange: angleDef.pull, highState: 'PULL', lowState: 'UP' };
+    if (angleDef.release && angleDef.pull) return { highRange: angleDef.release, lowRange: angleDef.pull, highState: 'RELEASE', lowState: 'PULL' };
+    if (angleDef.push && angleDef.release) return { highRange: angleDef.push, lowRange: angleDef.release, highState: 'PUSH', lowState: 'RELEASE' };
     return null;
 }
 
 function analyzeGenericExercise(exerciseSlug: string, landmarks: Landmark[], definition: ExerciseDefinition, allAngles: PoseAnalysis['angles']): PoseAnalysis {
     const state = getExerciseState(exerciseSlug);
-    const primaryAngleDef = definition.angles[0];
-
-    const [p1, p2, p3] = primaryAngleDef.points;
-    const angle = calculateAngle(landmarks[p1], landmarks[p2], landmarks[p3]);
-
     let formStatus: FormStatus = 'GOOD';
     let feedback = 'Keep going!';
     let speak = false;
 
-    const repRanges = getRepRanges(primaryAngleDef);
+    // --- Form Validation ---
+    for (const angleDef of definition.angles) {
+        if (angleDef.good) {
+            const angle = getAngle(landmarks, angleDef);
+            if (!isBetween(angle, angleDef.good)) {
+                formStatus = 'WRONG';
+                feedback = `Fix your ${angleDef.name.replace(/_/g, ' ')}!`;
+                 if (shouldGiveFeedback(exerciseSlug)) speak = true;
+                 return { formStatus, feedback, newRepCount: state.repCount, speak, angles: allAngles };
+            }
+        }
+    }
+
+
+    // --- Rep Counting ---
+    const primaryAngleDef = definition.angles[0]; // Assume first angle is for reps
+    const angle = getAngle(landmarks, primaryAngleDef);
+    const repRanges = getMovementRanges(primaryAngleDef);
 
     if (repRanges) {
-        const { highRange, lowRange } = repRanges;
+        const { highRange, lowRange, highState, lowState } = repRanges;
+        
         switch (state.repState) {
             case 'START':
-            case 'UP':
-                if (isBetween(angle, highRange)) {
-                    state.repState = 'DOWN';
+                // Transition to the initial high-range state (e.g., 'DOWN' for curls)
+                 if (isBetween(angle, highRange)) {
+                    state.repState = highState;
                 }
                 break;
-            case 'DOWN':
-                if (isBetween(angle, lowRange)) {
-                    state.repState = 'UP';
+            case highState:
+                 if (formStatus === 'GOOD' && isBetween(angle, lowRange)) {
+                    state.repState = lowState;
+                }
+                break;
+            case lowState:
+                 if (formStatus === 'GOOD' && isBetween(angle, highRange)) {
                     state.repCount++;
+                    state.repState = highState;
                     feedback = `Rep ${state.repCount}!`;
-                    if (shouldGiveFeedback(exerciseSlug)) speak = true;
+                    if (state.repCount % 5 === 0) { // Give feedback every 5 reps
+                        if (shouldGiveFeedback(exerciseSlug)) speak = true;
+                    }
                 }
                 break;
         }
     } else if (exerciseSlug === 'plank') {
-        const bodyAlignmentDef = definition.angles.find(a => a.name === 'body_alignment');
-        if (bodyAlignmentDef) {
-            const [p1, p2, p3] = bodyAlignmentDef.points;
-            const bodyAngle = calculateAngle(landmarks[p1], landmarks[p2], landmarks[p3]);
-            if (bodyAlignmentDef.good && !isBetween(bodyAngle, bodyAlignmentDef.good)) {
-                formStatus = 'WRONG';
-                feedback = 'Keep your body straight!';
-                if (shouldGiveFeedback(exerciseSlug)) speak = true;
-            } else {
-                formStatus = 'GOOD';
-                feedback = 'Holding strong!';
-            }
-        }
+        feedback = 'Holding strong!'; // Plank is continuous
     } else if (exerciseSlug === 'russian-twist') {
-        const nose = landmarks[0];
-        const leftHip = landmarks[23];
-        const rightHip = landmarks[24];
-        const midpoint = { x: (leftHip.x + rightHip.x) / 2, y: (leftHip.y + rightHip.y) / 2, z: 0, visibility: 1 };
-        const torsoAngle = Math.atan2(nose.y - midpoint.y, nose.x - midpoint.x) * 180 / Math.PI;
-
         const leftWrist = landmarks[15];
-        const rightWrist = landmarks[16];
+        const rightHip = landmarks[24];
+        const leftHip = landmarks[23];
 
-        const handsAreLeft = (leftWrist.x < midpoint.x && rightWrist.x < midpoint.x);
-        const handsAreRight = (leftWrist.x > midpoint.x && rightWrist.x > midpoint.x);
+        const handsAreLeft = leftWrist.x < leftHip.x;
+        const handsAreRight = leftWrist.x > rightHip.x;
 
         switch(state.repState) {
             case 'START':
@@ -146,18 +159,11 @@ function analyzeGenericExercise(exerciseSlug: string, landmarks: Landmark[], def
         }
     }
 
-    // Generic form checks can be added here
-    if (definition.angles.find(a => a.name === 'body_alignment')) {
-        const bodyAlignmentDef = definition.angles.find(a => a.name === 'body_alignment')!;
-        const [p1_body, p2_body, p3_body] = bodyAlignmentDef.points;
-        const bodyAngle = calculateAngle(landmarks[p1_body], landmarks[p2_body], landmarks[p3_body]);
-        if (bodyAlignmentDef.good && !isBetween(bodyAngle, bodyAlignmentDef.good)) {
-            formStatus = 'WRONG';
-            feedback = 'Keep your body straight.';
-            if(shouldGiveFeedback(exerciseSlug)) speak = true;
-        }
+    if (formStatus === 'GOOD' && feedback === 'Keep going!' && Math.random() < 0.01) {
+        const encouragements = ["You've got this!", "Great form!", "Push through!", "Almost there!"];
+        feedback = encouragements[Math.floor(Math.random() * encouragements.length)];
+        if (shouldGiveFeedback(exerciseSlug)) speak = true;
     }
-
 
     return { formStatus, feedback, newRepCount: state.repCount, speak, angles: allAngles };
 }
@@ -190,7 +196,7 @@ export function analyzePose(exerciseSlug: string, landmarks: Landmark[]): PoseAn
 
   const defaultResult: PoseAnalysis = {
       formStatus: 'WRONG',
-      feedback: 'Body not fully visible.',
+      feedback: 'Body not fully visible or exercise not found.',
       newRepCount: getExerciseState(exerciseSlug).repCount,
       speak: false,
       angles
@@ -200,17 +206,10 @@ export function analyzePose(exerciseSlug: string, landmarks: Landmark[]): PoseAn
       return defaultResult;
   }
 
-  const exerciseDef = exerciseDefinitions[exerciseSlug];
+  const exerciseDef = exerciseDefinitions[exerciseSlug as keyof typeof exerciseDefinitions];
   if (exerciseDef) {
     return analyzeGenericExercise(exerciseSlug, landmarks, exerciseDef, angles);
   }
 
-  // Fallback for exercises not in the JSON
-  return {
-    formStatus: 'WRONG',
-    feedback: 'Exercise analysis not implemented.',
-    newRepCount: getExerciseState(exerciseSlug).repCount,
-    speak: false,
-    angles
-  };
+  return defaultResult;
 }
