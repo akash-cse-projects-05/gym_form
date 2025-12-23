@@ -31,7 +31,7 @@ export const exerciseDefinitions: { [key: string]: ExerciseDefinition } = {
         "name": "elbow_angle",
         "points": [11, 13, 15], // Using right arm for definition
         "up": [0, 45],
-        "down": [150, 180]
+        "down": [160, 180]
       }
     ]
   },
@@ -41,7 +41,7 @@ export const exerciseDefinitions: { [key: string]: ExerciseDefinition } = {
         "name": "elbow_angle",
         "points": [11, 13, 15],
         "up": [0, 45],
-        "down": [150, 180]
+        "down": [160, 180]
       }
     ]
   },
@@ -51,7 +51,7 @@ export const exerciseDefinitions: { [key: string]: ExerciseDefinition } = {
         "name": "elbow_angle",
         "points": [12, 14, 16],
         "up": [160, 180],
-        "down": [0, 90]
+        "down": [70, 100]
       }
     ]
   },
@@ -61,7 +61,7 @@ export const exerciseDefinitions: { [key: string]: ExerciseDefinition } = {
         "name": "elbow_angle",
         "points": [12, 14, 16],
         "up": [160, 180],
-        "down": [0, 90]
+        "down": [70, 100]
       }
     ]
   },
@@ -71,7 +71,7 @@ export const exerciseDefinitions: { [key: string]: ExerciseDefinition } = {
         "name": "elbow_angle",
         "points": [12, 14, 16],
         "up": [160, 180],
-        "down": [0, 90]
+        "down": [70, 100]
       }
     ]
   },
@@ -90,8 +90,8 @@ export const exerciseDefinitions: { [key: string]: ExerciseDefinition } = {
       {
         "name": "elbow_angle",
         "points": [12, 14, 16],
-        "pull": [0, 60],
-        "release": [140, 180]
+        "pull": [30, 70],
+        "release": [160, 180]
       }
     ]
   },
@@ -111,7 +111,7 @@ export const exerciseDefinitions: { [key: string]: ExerciseDefinition } = {
         "name": "elbow_angle",
         "points": [12, 14, 16],
         "up": [160, 180],
-        "down": [0, 90]
+        "down": [70, 100]
       }
     ]
   },
@@ -120,8 +120,8 @@ export const exerciseDefinitions: { [key: string]: ExerciseDefinition } = {
       {
         "name": "shoulder_abduction",
         "points": [13, 11, 23], // Right shoulder abduction
-        "raise": [70, 100],
-        "lower": [0, 30]
+        "raise": [80, 100],
+        "lower": [0, 20]
       }
     ]
   },
@@ -131,7 +131,7 @@ export const exerciseDefinitions: { [key: string]: ExerciseDefinition } = {
         "name": "hip_angle",
         "points": [12, 24, 26],
         "hinge": [100, 160], // User rule
-        "stand": [160, 180] // Assuming stand is upright
+        "stand": [170, 180] // Assuming stand is upright
       }
     ]
   },
@@ -160,8 +160,8 @@ export const exerciseDefinitions: { [key: string]: ExerciseDefinition } = {
       {
         "name": "knee_angle",
         "points": [24, 26, 28],
-        "down": [70, 110],
-        "up": [160, 180]
+        "down": [70, 100],
+        "up": [170, 180]
       }
     ]
   },
@@ -180,7 +180,7 @@ export const exerciseDefinitions: { [key: string]: ExerciseDefinition } = {
       {
         "name": "hip_flexion",
         "points": [12, 24, 26],
-        "raise": [0, 60],
+        "raise": [30, 60],
         "lower": [90, 120]
       }
     ]
@@ -209,13 +209,13 @@ export const exerciseDefinitions: { [key: string]: ExerciseDefinition } = {
       {
         "name": "elbow_angle",
         "points": [12, 14, 16],
-        "down": [0, 95],
+        "down": [70, 100],
         "up": [160, 180]
       },
       {
         "name": "body_alignment",
         "points": [12, 24, 28],
-        "good": [165, 180]
+        "good": [160, 180]
       }
     ]
   },
@@ -224,8 +224,8 @@ export const exerciseDefinitions: { [key: string]: ExerciseDefinition } = {
       {
         "name": "elbow_angle",
         "points": [12, 14, 16],
-        "down": [0, 90],
-        "up": [150, 180]
+        "down": [70, 100],
+        "up": [160, 180]
       }
     ]
   },
@@ -234,8 +234,8 @@ export const exerciseDefinitions: { [key: string]: ExerciseDefinition } = {
       {
         "name": "elbow_extension",
         "points": [12, 14, 16],
-        "push": [150, 180],
-        "release": [0, 90]
+        "push": [160, 180],
+        "release": [50, 80]
       }
     ]
   },

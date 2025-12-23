@@ -63,14 +63,16 @@ function isBetween(value: number, range: [number, number]): boolean {
 function getAngle(landmarks: Landmark[], angleDef: AngleDefinition): number | null {
     const [p1Index, p2Index, p3Index] = angleDef.points;
 
+    // Check visibility before calculating
+    if (landmarks[p1Index]?.visibility < 0.5 || landmarks[p2Index]?.visibility < 0.5 || landmarks[p3Index]?.visibility < 0.5) {
+        return null; // Return null if any landmark for the angle is not visible
+    }
+
     const p1 = landmarks[p1Index];
     const p2 = landmarks[p2Index];
     const p3 = landmarks[p3Index];
 
-    if (p1 && p2 && p3 && p1.visibility > 0.5 && p2.visibility > 0.5 && p3.visibility > 0.5) {
-        return calculateAngle(p1, p2, p3);
-    }
-    return null; // Return null if landmarks are not visible
+    return calculateAngle(p1, p2, p3);
 }
 
 
@@ -82,8 +84,7 @@ function getMovementRanges(angleDef: AngleDefinition): { highRange: [number, num
     if (angleDef.extend && angleDef.bend) return { highRange: angleDef.extend, lowRange: angleDef.bend, highState: 'EXTEND', lowState: 'BEND' };
     if (angleDef.hang && angleDef.pull) return { highRange: angleDef.hang, lowRange: angleDef.pull, highState: 'HANG', lowState: 'PULL' };
     if (angleDef.release && angleDef.pull) return { highRange: angleDef.release, lowRange: angleDef.pull, highState: 'RELEASE', lowState: 'PULL' };
-    if (angleDef.push && angleDef.release) return { highRange: angleDef.release, lowRange: angleDef.push, highState: 'RELEASE', lowState: 'PUSH' };
-     if (angleDef.up && angleDef.down) return { highRange: angleDef.down, lowRange: angleDef.up, highState: 'DOWN', lowState: 'UP' };
+    if (angleDef.push && angleDef.release) return { highRange: angleDef.push, lowRange: angleDef.release, highState: 'PUSH', lowState: 'RELEASE' }; // Corrected for Tricep Pushdown
     return null;
 }
 
@@ -98,29 +99,31 @@ function analyzeGenericExercise(exerciseSlug: string, landmarks: Landmark[], def
         const angle = getAngle(landmarks, angleDef);
 
         if (angle === null) {
+            // Don't immediately fail. Let the rep counter handle the state.
+            // But provide feedback if we can't see the user.
             return {
                 formStatus: 'WRONG',
                 feedback: `Body not fully visible for ${angleDef.name.replace(/_/g, ' ')} check.`,
                 newRepCount: state.repCount,
-                speak: true,
+                speak: shouldGiveFeedback(exerciseSlug),
                 angles: allAngles
             };
         }
 
         if (angleDef.good && !isBetween(angle, angleDef.good)) {
             formStatus = 'WRONG';
-            feedback = `Fix your ${angleDef.name.replace(/_/g, ' ')}!`;
+            feedback = `Fix your ${angleDef.name.replace(/_/g, ' ')}! Keep it straight.`;
              if (shouldGiveFeedback(exerciseSlug)) speak = true;
              // Early exit if form is bad
              return { formStatus, feedback, newRepCount: state.repCount, speak, angles: allAngles };
         }
     }
     
-    // Add specific form checks here, e.g., for bicep curls
+    // Add specific form checks here
     if (exerciseSlug.includes('curl')) {
         const leftShoulderAngle = allAngles.leftShoulder; 
         const rightShoulderAngle = allAngles.rightShoulder; 
-        if (leftShoulderAngle > 45 || rightShoulderAngle > 45) { // Arbitrary threshold for swinging
+        if (leftShoulderAngle > 30 || rightShoulderAngle > 30) {
             formStatus = 'WRONG';
             feedback = "Don't swing your elbows";
             if (shouldGiveFeedback(exerciseSlug)) speak = true;
@@ -130,8 +133,20 @@ function analyzeGenericExercise(exerciseSlug: string, landmarks: Landmark[], def
 
     // --- 2. Rep Counting (only if form is GOOD) ---
     if (formStatus === 'GOOD') {
-        const primaryAngleDef = definition.angles[0]; // Assume first angle is primary for reps
-        const angle = getAngle(landmarks, primaryAngleDef);
+        // Use average of left and right for bilateral movements
+        const primaryAngleDef = definition.angles[0]; 
+        const leftAngleDef = primaryAngleDef;
+        const rightAngleDef = { ...primaryAngleDef, points: primaryAngleDef.points.map(p => p % 2 === 1 ? p + 1 : p) as [number, number, number]};
+        
+        let leftAngle = getAngle(landmarks, leftAngleDef);
+        let rightAngle = getAngle(landmarks, rightAngleDef);
+        
+        // Handle single side definitions like in deadlift
+        if(rightAngle === null && leftAngle !== null) rightAngle = leftAngle;
+        if(leftAngle === null && rightAngle !== null) leftAngle = rightAngle;
+
+        const angle = (leftAngle !== null && rightAngle !== null) ? (leftAngle + rightAngle) / 2 : null;
+
         const repRanges = getMovementRanges(primaryAngleDef);
 
         if (repRanges && angle !== null) {
@@ -162,7 +177,6 @@ function analyzeGenericExercise(exerciseSlug: string, landmarks: Landmark[], def
         } else if (exerciseSlug === 'plank') {
             feedback = 'Holding strong!';
         } else if (exerciseSlug === 'russian-twist') {
-            // This requires a different logic based on horizontal position, not just angles.
             const leftWrist = landmarks[15];
             const rightHip = landmarks[24];
             const leftHip = landmarks[23];
@@ -222,6 +236,7 @@ export function analyzePose(exerciseSlug: string, landmarks: Landmark[]): PoseAn
   };
 
   if (!landmarks || landmarks.length === 0) {
+      if (shouldGiveFeedback(exerciseSlug)) defaultResult.speak = true;
       return defaultResult;
   }
   
@@ -232,5 +247,6 @@ export function analyzePose(exerciseSlug: string, landmarks: Landmark[]): PoseAn
 
   // Fallback if no definition found
   defaultResult.feedback = 'Exercise analysis not implemented yet.';
+  if (shouldGiveFeedback(exerciseSlug)) defaultResult.speak = true;
   return defaultResult;
 }
