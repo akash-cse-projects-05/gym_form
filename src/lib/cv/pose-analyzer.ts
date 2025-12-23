@@ -102,7 +102,11 @@ export function analyzePose(exerciseSlug: string, landmarks: Landmark[]): PoseAn
   } else if (exerciseSlug.includes('chest-fly')) {
     return analyzeChestFly(exerciseSlug, landmarks, angles);
   } else if (exerciseSlug.includes('deadlift')) {
-      return analyzeDeadlift(exerciseSlug, landmarks, angles);
+    return analyzeDeadlift(exerciseSlug, landmarks, angles);
+  } else if (exerciseSlug.includes('lateral-raise')) {
+    return analyzeLateralRaise(exerciseSlug, landmarks, angles);
+  } else if (exerciseSlug.includes('push-up')) {
+    return analyzePushUp(exerciseSlug, landmarks, angles);
   }
 
 
@@ -311,6 +315,74 @@ function analyzeDeadlift(exerciseSlug: string, landmarks: Landmark[], angles: Po
             break;
         case 'DOWN':
             if (hipAngle > 160 && kneeAngle > 160) {
+                state.repState = 'UP';
+                state.repCount++;
+                feedback = `Rep ${state.repCount}!`;
+                if (shouldGiveFeedback(exerciseSlug)) speak = true;
+            }
+            break;
+    }
+
+    return { formStatus, feedback, newRepCount: state.repCount, speak, angles };
+}
+
+function analyzeLateralRaise(exerciseSlug: string, landmarks: Landmark[], angles: PoseAnalysis['angles']): PoseAnalysis {
+    const state = getExerciseState(exerciseSlug);
+    const shoulderAngle = (angles.leftShoulder + angles.rightShoulder) / 2;
+    
+    let formStatus: FormStatus = 'GOOD';
+    let feedback = 'Control the movement.';
+    let speak = false;
+
+    if (angles.leftElbow < 150 || angles.rightElbow < 150) {
+        formStatus = 'WRONG';
+        feedback = 'Keep your arms straighter.';
+        if (shouldGiveFeedback(exerciseSlug)) speak = true;
+    }
+
+    switch (state.repState) {
+        case 'START': // Arms down
+        case 'DOWN':
+            if (shoulderAngle > 60) { 
+                state.repState = 'UP'; // Arms raised
+            }
+            break;
+        case 'UP':
+            if (shoulderAngle < 30) {
+                state.repState = 'DOWN';
+                state.repCount++;
+                feedback = `Rep ${state.repCount}!`;
+                if (shouldGiveFeedback(exerciseSlug)) speak = true;
+            }
+            break;
+    }
+    return { formStatus, feedback, newRepCount: state.repCount, speak, angles };
+}
+
+function analyzePushUp(exerciseSlug: string, landmarks: Landmark[], angles: PoseAnalysis['angles']): PoseAnalysis {
+    const state = getExerciseState(exerciseSlug);
+    const elbowAngle = (angles.leftElbow + angles.rightElbow) / 2;
+    const hipAngle = (angles.leftHip + angles.rightHip) / 2;
+
+    let formStatus: FormStatus = 'GOOD';
+    let feedback = 'Keep your body straight.';
+    let speak = false;
+
+    if (hipAngle < 160) {
+        formStatus = 'WRONG';
+        feedback = 'Avoid sagging your hips.';
+        if (shouldGiveFeedback(exerciseSlug)) speak = true;
+    }
+
+    switch (state.repState) {
+        case 'START': // Arms extended
+        case 'UP':
+            if (elbowAngle < 90) { 
+                state.repState = 'DOWN'; // Lowered body
+            }
+            break;
+        case 'DOWN':
+            if (elbowAngle > 160) {
                 state.repState = 'UP';
                 state.repCount++;
                 feedback = `Rep ${state.repCount}!`;

@@ -198,12 +198,12 @@ export default function WorkoutClient({ exercise }: { exercise: Exercise }) {
         <div className="absolute top-20 left-6 z-20 text-white grid grid-cols-2 gap-2">
             <AngleDisplay label="L Elbow" value={angles.leftElbow} />
             <AngleDisplay label="R Elbow" value={angles.rightElbow} />
-            <AngleDisplay label="L Knee" value={angles.leftKnee} />
-            <AngleDisplay label="R Knee" value={angles.rightKnee} />
-            <AngleDisplay label="L Hip" value={angles.leftHip} />
-            <AngleDisplay label="R Hip" value={angles.rightHip} />
             <AngleDisplay label="L Shoulder" value={angles.leftShoulder} />
             <AngleDisplay label="R Shoulder" value={angles.rightShoulder} />
+            <AngleDisplay label="L Hip" value={angles.leftHip} />
+            <AngleDisplay label="R Hip" value={angles.rightHip} />
+            <AngleDisplay label="L Knee" value={angles.leftKnee} />
+            <AngleDisplay label="R Knee" value={angles.rightKnee} />
         </div>
       )}
       
