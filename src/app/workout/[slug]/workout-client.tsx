@@ -7,13 +7,11 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
-import { AlertCircle, CheckCircle, Volume2, X } from 'lucide-react';
+import { AlertCircle, CheckCircle, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { speak } from '@/lib/tts';
 import { generateVoiceCoachingPrompts } from '@/ai/flows/generate-voice-coaching-prompts';
 import { Landmark, PoseLandmarker, DrawingUtils } from '@mediapipe/tasks-vision';
-
-// Dummy implementation for pose analysis
 import { analyzePose } from '@/lib/cv/pose-analyzer';
 
 
@@ -34,6 +32,7 @@ export default function WorkoutClient({ exercise }: { exercise: Exercise }) {
   const [formStatus, setFormStatus] = useState<'GOOD' | 'WRONG'>('GOOD');
   const [feedback, setFeedback] = useState('Start when you are ready.');
   const [cameraReady, setCameraReady] = useState(false);
+  const [angles, setAngles] = useState<{ leftElbow: number, rightElbow: number, leftKnee: number, rightKnee: number } | null>(null);
 
   useEffect(() => {
     async function initialize() {
@@ -109,11 +108,12 @@ export default function WorkoutClient({ exercise }: { exercise: Exercise }) {
           const landmarks = result.landmarks[0];
           recordedLandmarksRef.current.push(landmarks);
           
-          // Call dummy analysis function
           const analysis = analyzePose(exercise.slug, landmarks);
           setRepCount(analysis.newRepCount);
           setFormStatus(analysis.formStatus);
           setFeedback(analysis.feedback);
+          setAngles(analysis.angles);
+          
           if (analysis.speak) {
             speak(analysis.feedback);
             generateVoiceCoachingPrompts({ exerciseName: exercise.name, formStatus: analysis.formStatus, repCount: analysis.newRepCount })
@@ -148,6 +148,13 @@ export default function WorkoutClient({ exercise }: { exercise: Exercise }) {
     router.push(`/summary/${exercise.slug}?reps=${repCount}`);
   };
 
+  const AngleDisplay = ({ label, value }: { label: string; value: number | undefined }) => (
+    <div className="bg-background/50 backdrop-blur-sm p-2 rounded-md">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="text-lg font-bold">{value !== undefined ? `${value.toFixed(0)}°` : 'N/A'}</p>
+    </div>
+  );
+
   return (
     <div className="relative w-screen h-screen bg-black flex items-center justify-center overflow-hidden">
       <video ref={videoRef} className="absolute top-0 left-0 w-full h-full object-cover" autoPlay playsInline muted />
@@ -164,6 +171,15 @@ export default function WorkoutClient({ exercise }: { exercise: Exercise }) {
       <div className="absolute top-6 left-6 z-20">
         <h1 className="text-3xl font-bold text-white drop-shadow-lg">{exercise.name}</h1>
       </div>
+
+      {angles && (
+        <div className="absolute top-20 left-6 z-20 text-white flex flex-col gap-2">
+            <AngleDisplay label="L Elbow" value={angles.leftElbow} />
+            <AngleDisplay label="R Elbow" value={angles.rightElbow} />
+            <AngleDisplay label="L Knee" value={angles.leftKnee} />
+            <AngleDisplay label="R Knee" value={angles.rightKnee} />
+        </div>
+      )}
       
       <div className="absolute top-6 right-6 z-20 flex gap-4">
         <Button size="icon" variant="destructive" onClick={() => router.push('/dashboard')}>

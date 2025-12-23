@@ -2,13 +2,19 @@ import type { Landmark } from '@mediapipe/tasks-vision';
 import { calculateAngle } from './utils';
 
 type FormStatus = 'GOOD' | 'WRONG';
-type RepState = 'START' | 'DOWN' | 'UP';
+type RepState = 'START' | 'DOWN' | 'UP' | 'MIDDLE';
 
 type PoseAnalysis = {
   formStatus: FormStatus;
   feedback: string;
   newRepCount: number;
   speak: boolean;
+  angles: {
+    leftElbow: number;
+    rightElbow: number;
+    leftKnee: number;
+    rightKnee: number;
+  };
 };
 
 type ExerciseState = {
@@ -43,43 +49,164 @@ function shouldGiveFeedback(exerciseSlug: string): boolean {
   return false;
 }
 
-// Dummy analysis function
 export function analyzePose(exerciseSlug: string, landmarks: Landmark[]): PoseAnalysis {
-  // This is a placeholder. In a real app, you'd have a switch statement
-  // or a more sophisticated dispatcher to call the correct analysis function.
-  // For now, we'll just use a simple bicep curl logic for demonstration for all exercises.
-  return analyzeGenericRep(exerciseSlug, landmarks);
-}
-
-function analyzeGenericRep(exerciseSlug: string, landmarks: Landmark[]): PoseAnalysis {
-  const state = getExerciseState(exerciseSlug);
-
   const leftShoulder = landmarks[11];
   const leftElbow = landmarks[13];
   const leftWrist = landmarks[15];
   const rightShoulder = landmarks[12];
   const rightElbow = landmarks[14];
   const rightWrist = landmarks[16];
+  const leftHip = landmarks[23];
+  const leftKnee = landmarks[25];
+  const leftAnkle = landmarks[27];
+  const rightHip = landmarks[24];
+  const rightKnee = landmarks[26];
+  const rightAnkle = landmarks[28];
 
-  if (!leftShoulder || !leftElbow || !leftWrist || !rightShoulder || !rightElbow || !rightWrist) {
-    return { formStatus: 'WRONG', feedback: 'Body not fully visible.', newRepCount: state.repCount, speak: false };
+  const angles = {
+    leftElbow: calculateAngle(leftShoulder, leftElbow, leftWrist),
+    rightElbow: calculateAngle(rightShoulder, rightElbow, rightWrist),
+    leftKnee: calculateAngle(leftHip, leftKnee, leftAnkle),
+    rightKnee: calculateAngle(rightHip, rightKnee, rightAnkle),
+  };
+
+  const defaultResult = { formStatus: 'WRONG' as FormStatus, feedback: 'Body not fully visible.', newRepCount: getExerciseState(exerciseSlug).repCount, speak: false, angles };
+  
+  if (!landmarks || landmarks.length === 0) {
+      return defaultResult;
   }
 
-  // Use average of both arms for more robust detection
-  const leftElbowAngle = calculateAngle(leftShoulder, leftElbow, leftWrist);
-  const rightElbowAngle = calculateAngle(rightShoulder, rightElbow, rightWrist);
-  const elbowAngle = (leftElbowAngle + rightElbowAngle) / 2;
+  // A simple dispatcher to use different logic based on exercise name
+  if (exerciseSlug.includes('curl')) {
+    return analyzeBicepCurl(exerciseSlug, landmarks, angles);
+  } else if (exerciseSlug.includes('press')) {
+    return analyzePress(exerciseSlug, landmarks, angles);
+  } else if (exerciseSlug.includes('squat')) {
+    return analyzeSquat(exerciseSlug, landmarks, angles);
+  }
+
+  // Fallback to generic rep counting if no specific analysis is available
+  return analyzeGenericRep(exerciseSlug, landmarks, angles);
+}
+
+function analyzeBicepCurl(exerciseSlug: string, landmarks: Landmark[], angles: PoseAnalysis['angles']): PoseAnalysis {
+    const state = getExerciseState(exerciseSlug);
+
+    const elbowAngle = (angles.leftElbow + angles.rightElbow) / 2;
+    const leftElbow = landmarks[13];
+    const leftShoulder = landmarks[11];
+    const rightElbow = landmarks[14];
+    const rightShoulder = landmarks[12];
+
+    let formStatus: FormStatus = 'GOOD';
+    let feedback = 'Keep it up!';
+    let speak = false;
+
+    // Form check: Elbows should not move too far from the body
+    if (leftElbow.x < leftShoulder.x - 0.1 || rightElbow.x > rightShoulder.x + 0.1) {
+        formStatus = 'WRONG';
+        feedback = 'Keep your elbows tucked in!';
+        if (shouldGiveFeedback(exerciseSlug)) speak = true;
+    }
+
+    switch (state.repState) {
+        case 'START':
+        case 'UP':
+            if (elbowAngle > 160) {
+                state.repState = 'DOWN';
+            }
+            break;
+        case 'DOWN':
+            if (elbowAngle < 60) {
+                state.repState = 'UP';
+                state.repCount++;
+                feedback = `Rep ${state.repCount}!`;
+                if (shouldGiveFeedback(exerciseSlug)) speak = true;
+            }
+            break;
+    }
+
+    return { formStatus, feedback, newRepCount: state.repCount, speak, angles };
+}
+
+function analyzePress(exerciseSlug: string, landmarks: Landmark[], angles: PoseAnalysis['angles']): PoseAnalysis {
+    const state = getExerciseState(exerciseSlug);
+    const elbowAngle = (angles.leftElbow + angles.rightElbow) / 2;
+    let formStatus: FormStatus = 'GOOD';
+    let feedback = 'Push through!';
+    let speak = false;
+
+    switch (state.repState) {
+        case 'START':
+        case 'UP':
+            if (elbowAngle < 100) {
+                state.repState = 'DOWN';
+            }
+            break;
+        case 'DOWN':
+            if (elbowAngle > 160) {
+                state.repState = 'UP';
+                state.repCount++;
+                feedback = `Rep ${state.repCount}!`;
+                if (shouldGiveFeedback(exerciseSlug)) speak = true;
+            }
+            break;
+    }
+
+    return { formStatus, feedback, newRepCount: state.repCount, speak, angles };
+}
+
+function analyzeSquat(exerciseSlug: string, landmarks: Landmark[], angles: PoseAnalysis['angles']): PoseAnalysis {
+    const state = getExerciseState(exerciseSlug);
+    const kneeAngle = (angles.leftKnee + angles.rightKnee) / 2;
+    let formStatus: FormStatus = 'GOOD';
+    let feedback = 'Good depth!';
+    let speak = false;
+
+    // Form Check: Knees collapsing inward (very simplified)
+    const leftKnee = landmarks[25];
+    const rightKnee = landmarks[26];
+    if (rightKnee.x - leftKnee.x < 0.1) {
+      formStatus = 'WRONG';
+      feedback = 'Keep your knees out!';
+      if(shouldGiveFeedback(exerciseSlug)) speak = true;
+    }
+
+
+    switch (state.repState) {
+        case 'START':
+        case 'UP':
+            if (kneeAngle > 160) {
+              state.repState = 'MIDDLE'; // Standing straight
+            }
+            break;
+        case 'MIDDLE':
+             if (kneeAngle < 100) {
+                state.repState = 'DOWN';
+            }
+            break;
+        case 'DOWN':
+            if (kneeAngle > 160) {
+                state.repState = 'UP';
+                state.repCount++;
+                feedback = `Rep ${state.repCount}!`;
+                if (shouldGiveFeedback(exerciseSlug)) speak = true;
+            }
+            break;
+    }
+
+    return { formStatus, feedback, newRepCount: state.repCount, speak, angles };
+}
+
+
+function analyzeGenericRep(exerciseSlug: string, landmarks: Landmark[], angles: PoseAnalysis['angles']): PoseAnalysis {
+  const state = getExerciseState(exerciseSlug);
+
+  const elbowAngle = (angles.leftElbow + angles.rightElbow) / 2;
 
   let formStatus: FormStatus = 'GOOD';
   let feedback = 'Keep it up!';
   let speak = false;
-
-  // Form check: Simple elbow flaring check (dummy)
-  if (leftElbow.x < leftShoulder.x || rightElbow.x > rightShoulder.x) {
-    formStatus = 'WRONG';
-    feedback = 'Keep your elbows tucked in!';
-    if (shouldGiveFeedback(exerciseSlug)) speak = true;
-  }
 
   // Rep counting state machine
   switch (state.repState) {
@@ -91,12 +218,12 @@ function analyzeGenericRep(exerciseSlug: string, landmarks: Landmark[]): PoseAna
       }
       break;
     case 'DOWN':
-      if (elbowAngle < 60) { // More lenient angle for UP
+      if (elbowAngle < 70) {
         state.repState = 'UP';
       }
       break;
     case 'UP':
-      if (elbowAngle > 160) { // Return to start position
+      if (elbowAngle > 160) {
         state.repState = 'DOWN';
         state.repCount++;
         feedback = `Rep ${state.repCount} complete!`;
@@ -105,9 +232,5 @@ function analyzeGenericRep(exerciseSlug: string, landmarks: Landmark[]): PoseAna
       break;
   }
 
-  return { formStatus, feedback, newRepCount: state.repCount, speak };
+  return { formStatus, feedback, newRepCount: state.repCount, speak, angles };
 }
-
-// In a real application, you would have more functions like this:
-// function analyzeSquat(landmarks: Landmark[]): PoseAnalysis { ... }
-// function analyzePlank(landmarks: Landmark[]): PoseAnalysis { ... }
