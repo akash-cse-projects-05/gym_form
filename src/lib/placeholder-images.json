@@ -21,7 +21,7 @@
     {
       "id": "bench-press",
       "description": "Person doing bench press",
-      "imageUrl": "https://images.unsplash.com/photo-1554344729-282a632287c8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80",
+      "imageUrl": "https://images.unsplash.com/photo-1574680096145-f844349f8429?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2069&q=80",
       "imageHint": "bench press"
     },
     {
@@ -33,13 +33,13 @@
     {
       "id": "decline-bench-press",
       "description": "Person doing decline bench press",
-      "imageUrl": "https://images.unsplash.com/photo-1581009137042-c552b485697a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80",
+      "imageUrl": "https://images.unsplash.com/photo-1534368959876-26a0a2ea6d35?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxkZWNsaW5lJTIwYmVuY2glMjBwcmVzc3xlbnwwfHx8fDE3NjY1MjY4MDd8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "decline bench"
     },
     {
       "id": "chest-fly-machine",
       "description": "Person using chest fly machine",
-      "imageUrl": "https://images.unsplash.com/photo-1574680096145-f844349f8429?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2069&q=80",
+      "imageUrl": "https://images.unsplash.com/photo-1596357395217-e25399a2a549?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80",
       "imageHint": "chest fly"
     },
     {
@@ -75,7 +75,7 @@
     {
       "id": "pull-up",
       "description": "Person doing pull-up",
-      "imageUrl": "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80",
+      "imageUrl": "https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1974&q=80",
       "imageHint": "pull up"
     },
     {
