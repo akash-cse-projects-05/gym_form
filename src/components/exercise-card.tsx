@@ -10,7 +10,7 @@ type ExerciseCardProps = {
 };
 
 export default function ExerciseCard({ exercise }: ExerciseCardProps) {
-  const placeholder = PlaceHolderImages.find(p => p.id === exercise.slug);
+  const placeholder = PlaceHolderImages.find(p => p.id === exercise.imageId);
   const imageUrl = placeholder?.imageUrl ?? 'https://placehold.co/600x400';
   const imageHint = placeholder?.imageHint ?? 'exercise';
 
@@ -25,7 +25,6 @@ export default function ExerciseCard({ exercise }: ExerciseCardProps) {
               fill
               className="object-cover transition-transform duration-300 group-hover:scale-105"
               data-ai-hint={imageHint}
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             />
           </div>
           <div className="p-4 flex items-center justify-between">

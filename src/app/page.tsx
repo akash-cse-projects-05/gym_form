@@ -5,6 +5,14 @@ import Logo from '@/components/icons/logo';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { ArrowRight, Bot, Camera, Medal } from 'lucide-react';
 import Header from '@/components/header';
+import { workoutPlans } from '@/lib/workout-plans';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Dumbbell } from 'lucide-react';
 
 const features = [
   {
@@ -92,6 +100,71 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        <section id="workout-plans" className="w-full py-20 md:py-32">
+        <div className="container px-4 md:px-6">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-headline font-bold tracking-tight sm:text-4xl">
+              Featured Workout Plans
+            </h2>
+            <p className="mt-4 text-muted-foreground md:text-lg">
+              Expertly designed plans to help you reach your fitness goals.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            {workoutPlans.slice(0, 3).map((plan) => {
+              const placeholder = PlaceHolderImages.find(p => p.id === plan.imageId);
+              const imageUrl = placeholder?.imageUrl ?? 'https://placehold.co/600x400';
+              const imageHint = placeholder?.imageHint ?? 'workout';
+
+              return (
+                <Card key={plan.id} className="flex flex-col group overflow-hidden">
+                   <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Dumbbell className="w-6 h-6 text-primary" />
+                      {plan.name}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="flex-1 flex flex-col p-0">
+                    <div className="relative aspect-[3/2] w-full mb-4">
+                      <Image
+                        src={imageUrl}
+                        alt={plan.name}
+                        fill
+                        className="object-cover transition-transform duration-300 group-hover:scale-105"
+                        data-ai-hint={imageHint}
+                      />
+                    </div>
+                    <div className="p-6 pt-2 flex-1 flex flex-col">
+                        <ul className="space-y-2 flex-1 mb-6">
+                        {plan.exercises.slice(0,3).map((exercise) => (
+                            <li key={exercise.id} className="flex items-center gap-3">
+                            <ArrowRight className="w-4 h-4 text-primary" />
+                            <span className="text-muted-foreground">{exercise.name}</span>
+                            </li>
+                        ))}
+                        {plan.exercises.length > 3 && (
+                             <li className="flex items-center gap-3">
+                                <span className="text-muted-foreground ml-7">and more...</span>
+                             </li>
+                        )}
+                        </ul>
+                        <Button asChild className="w-full mt-auto">
+                            <Link href={`/dashboard/plan`}>View Full Plan</Link>
+                        </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+          <div className="text-center mt-12">
+              <Button asChild variant="outline">
+                  <Link href="/dashboard/plan">See All Workout Plans</Link>
+              </Button>
+          </div>
+        </div>
+      </section>
       </main>
 
       <footer className="py-6 bg-card border-t">

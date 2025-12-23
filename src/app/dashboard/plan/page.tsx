@@ -41,7 +41,6 @@ export default function WorkoutPlansPage() {
                     fill
                     className="object-cover"
                     data-ai-hint={imageHint}
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   />
                 </div>
                 <ul className="space-y-2 flex-1">
