@@ -17,7 +17,7 @@ type PoseAnalysis = {
     leftKnee: number;
     rightKnee: number;
     leftHip: number;
-    rightHip:
+    rightHip: number;
     leftShoulder: number;
     rightShoulder: number;
   };
@@ -151,7 +151,7 @@ function analyzeGenericExercise(exerciseSlug: string, landmarks: Landmark[], def
         const bodyAlignmentDef = definition.angles.find(a => a.name === 'body_alignment')!;
         const [p1_body, p2_body, p3_body] = bodyAlignmentDef.points;
         const bodyAngle = calculateAngle(landmarks[p1_body], landmarks[p2_body], landmarks[p3_body]);
-        if (bodyAlignmentDef.good && !isBetween(bodyAngle, bodyAlignmentedef.good)) {
+        if (bodyAlignmentDef.good && !isBetween(bodyAngle, bodyAlignmentDef.good)) {
             formStatus = 'WRONG';
             feedback = 'Keep your body straight.';
             if(shouldGiveFeedback(exerciseSlug)) speak = true;
