@@ -1,3 +1,4 @@
+
 import Link from 'next/link';
 import Logo from '@/components/icons/logo';
 import { Button } from '@/components/ui/button';
@@ -10,7 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Home, LogOut, Settings, Dumbbell } from 'lucide-react';
+import { Home, LogOut, Settings, Dumbbell, Calendar } from 'lucide-react';
 
 export default function Header() {
   const isLoggedIn = true; // Mocked for UI purposes
@@ -27,6 +28,9 @@ export default function Header() {
         <nav className="flex-1 flex items-center space-x-6 text-sm font-medium">
            <Link href="/dashboard" className="text-muted-foreground transition-colors hover:text-foreground">
               Exercises
+           </Link>
+           <Link href="/dashboard/plan" className="text-muted-foreground transition-colors hover:text-foreground">
+              Workout Plans
            </Link>
         </nav>
         <div className="flex items-center justify-end space-x-4">
@@ -48,9 +52,17 @@ export default function Header() {
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem>
-                  <Home className="mr-2 h-4 w-4" />
-                  <span>Dashboard</span>
+                <DropdownMenuItem asChild>
+                  <Link href="/dashboard">
+                    <Home className="mr-2 h-4 w-4" />
+                    <span>Dashboard</span>
+                  </Link>
+                </DropdownMenuItem>
+                 <DropdownMenuItem asChild>
+                  <Link href="/dashboard/plan">
+                    <Calendar className="mr-2 h-4 w-4" />
+                    <span>Workout Plans</span>
+                  </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem>
                   <Settings className="mr-2 h-4 w-4" />
